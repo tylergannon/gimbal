@@ -30,7 +30,6 @@ var generatedFamilies = []familyVersion{
 	{family: "sol", provider: "openai", version: "6", native: "gpt-6-sol"},
 	{family: "sol", provider: "openai", version: "6.1", native: "gpt-6.1-sol"},
 	{family: "sol", provider: "openai", version: "6.2", native: "gpt-6.2-sol"},
-	{family: "sonnet", provider: "anthropic", version: "4.5", native: "claude-sonnet-4-5"},
 	{family: "sonnet", provider: "anthropic", version: "4.6", native: "claude-sonnet-4-6"},
 	{family: "sonnet", provider: "anthropic", version: "5", native: "claude-sonnet-5"},
 	{family: "sonnet", provider: "anthropic", version: "5.5", native: "claude-sonnet-5-5"},

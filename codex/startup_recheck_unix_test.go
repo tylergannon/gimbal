@@ -28,8 +28,11 @@ func TestStartupRechecksUnderProcessLock(t *testing.T) {
 	dir := t.TempDir()
 	script := `#!/bin/sh
 if [ "$3" = version ]; then
-  if [ -f "$TEST_STATE/ready" ]; then status=running; else status=stopped; fi
-  printf '{"status":"%s","socketPath":"%s"}\n' "$status" "$GIMBAL_TEST_STARTUP_SOCKET"
+  if [ ! -f "$TEST_STATE/ready" ]; then
+    printf 'Error: failed to connect to %s\n\nCaused by:\n    No such file or directory (os error 2)\n' "$GIMBAL_TEST_STARTUP_SOCKET" >&2
+    exit 1
+  fi
+  printf '{"status":"running","socketPath":"%s"}\n' "$GIMBAL_TEST_STARTUP_SOCKET"
 elif [ "$3" = start ]; then
   printf 'start\n' >> "$TEST_STATE/starts"
   sleep 0.3

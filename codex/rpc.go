@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -142,6 +143,18 @@ func connect(ctx context.Context, startDaemon bool) (*connection, error) {
 func daemonStatus(ctx context.Context) (socketPath string, running bool, err error) {
 	out, err := runCodex(ctx, "app-server", "daemon", "version")
 	if err != nil {
+		// Some CLI versions report a missing control socket on stderr instead
+		// of returning a stopped status. Keep the CLI-selected endpoint so
+		// competing starters still recheck under the same lock.
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			message := strings.ReplaceAll(strings.TrimSpace(string(exitErr.Stderr)), "\r\n", "\n")
+			first, cause, _ := strings.Cut(message, "\n")
+			socket, ok := strings.CutPrefix(first, "Error: failed to connect to ")
+			if ok && filepath.IsAbs(socket) && strings.TrimSpace(cause) == "Caused by:\n    No such file or directory (os error 2)" {
+				return socket, false, nil
+			}
+		}
 		return "", false, fmt.Errorf("codex: app-server daemon version: %w", err)
 	}
 	var v daemonVersion

@@ -5,6 +5,7 @@ package agentexecutor_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -242,8 +243,16 @@ func startChatDaemon(t *testing.T) *chatDaemon {
 		t.Fatal(err)
 	}
 	srv := &http.Server{Handler: http.HandlerFunc(d.serve)}
-	go srv.Serve(ln)
-	t.Cleanup(func() { srv.Close() })
+	served := make(chan error, 1)
+	go func() { served <- srv.Serve(ln) }()
+	t.Cleanup(func() {
+		if err := srv.Close(); err != nil {
+			t.Error(err)
+		}
+		if err := <-served; !errors.Is(err, http.ErrServerClosed) {
+			t.Error(err)
+		}
+	})
 	script := "#!/bin/sh\nprintf '%s\\n' '" + mustEncode(map[string]string{"status": "running", "socketPath": sock}) + "'\n"
 	if err = os.WriteFile(filepath.Join(dir, "codex"), []byte(script), 0700); err != nil {
 		t.Fatal(err)
@@ -256,7 +265,7 @@ func (d *chatDaemon) serve(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
-	defer ws.CloseNow()
+	defer func() { _ = ws.CloseNow() }()
 	d.mu.Lock()
 	d.socket = ws
 	d.mu.Unlock()

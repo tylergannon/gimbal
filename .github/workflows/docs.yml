@@ -16,6 +16,9 @@ concurrency:
 
 jobs:
   deploy:
+    env:
+      # A rerun can still see artifacts uploaded by earlier attempts.
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: https://gimbal-view.fly.dev/
@@ -26,5 +29,8 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: .github/pages
       - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}

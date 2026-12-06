@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	harness "github.com/tylergannon/agent-harness"
+
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/effects"
@@ -124,7 +126,7 @@ func (h *Harness) RunTurn(ctx context.Context, id, prompt string, schema json.Ra
 	})
 	var result gimbal.TurnResult
 	if invalid, ok := errors.AsType[*effects.InvalidOutput](err); ok {
-		err = fmt.Errorf("%w: %s", gimbal.ErrInvalidOutput, invalid.Message)
+		err = fmt.Errorf("%w: %s", harness.ErrInvalidOutput, invalid.Message)
 	}
 	if len(raw) > 0 {
 		var wire backend.TurnResult
@@ -187,7 +189,7 @@ func (h *Harness) messageTurn(ctx context.Context, t effects.Target, o effects.O
 		}
 	}
 	if invalid, ok := errors.AsType[*effects.InvalidOutput](err); ok {
-		err = fmt.Errorf("%w: %s", gimbal.ErrInvalidOutput, invalid.Message)
+		err = fmt.Errorf("%w: %s", harness.ErrInvalidOutput, invalid.Message)
 	}
 	var result gimbal.TurnResult
 	if event.Result != nil {

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	harness "github.com/tylergannon/agent-harness"
 )
 
 // MessageRequest identifies one admission, independently of the conversation.
@@ -189,18 +191,5 @@ func (r MessageRequest) Validate() error {
 	return nil
 }
 
-// DeliveryUncertain means a caller could not obtain an authoritative outcome.
-// It never establishes native failure or cessation; the request remains owned.
-type DeliveryUncertain struct {
-	RequestID string
-	// Accepted is set only by an executor that saw the native operation
-	// acknowledge the request: delivery is certain and only its outcome or
-	// cessation is not. A RequestID alone never implies it.
-	Accepted bool
-	Err      error
-}
-
-func (e *DeliveryUncertain) Error() string {
-	return fmt.Sprintf("request %s outcome unresolved: %v", e.RequestID, e.Err)
-}
-func (e *DeliveryUncertain) Unwrap() error { return e.Err }
+// DeliveryUncertain reports an unresolved accepted operation.
+type DeliveryUncertain = harness.DeliveryUncertain

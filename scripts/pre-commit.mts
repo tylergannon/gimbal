@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 // Reserve 300 ms for Node, the shell launcher and lefthook startup/shutdown.
 const budgetSeconds = 2.7;
-const goPackages = ['./internal/modelalias', './internal/envfile', './internal/sessionstate', './internal/pi/model'];
+const goPackages = ['./internal/modelalias', './internal/envfile', './internal/sessionstate'];
 const dispatchPackage = './internal/automation/dispatch-release';
 const testInputs = [
   'go.mod', 'go.sum', 'go.work', 'go.work.sum', 'lefthook.yml',

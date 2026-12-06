@@ -30,7 +30,7 @@ function fixture(t: test.TestContext) {
   git('config', 'gc.auto', '0');
   for (const path of [
     'go.mod', 'go.sum', 'web/package.json', 'internal/modelalias', 'internal/envfile',
-    'internal/sessionstate', 'internal/pi/model', 'internal/automation/dispatch-release',
+    'internal/sessionstate', 'internal/automation/dispatch-release',
     'web/src/lib/workflow-design', 'web/src/lib/sessionstate/fixtures',
     'lefthook.yml', 'scripts/pre-commit.mts', 'scripts/pre-commit.sh', 'scripts/check-staged-content.sh',
     'scripts/check-staged-format.sh', 'scripts/check-commit-message.sh', 'web/tests/workflow/view-state.test.mjs',

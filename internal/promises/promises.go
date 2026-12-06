@@ -14,8 +14,10 @@ import (
 	"sync"
 	"time"
 
+	claudeagent "github.com/tylergannon/claude-agent-sdk-go"
+
+	"github.com/tylergannon/agent-harness/claude"
 	"github.com/tylergannon/gimbal"
-	"github.com/tylergannon/gimbal/claude"
 	"github.com/tylergannon/gimbal/internal/modelalias"
 	"github.com/tylergannon/gimbal/internal/transcript"
 )
@@ -149,7 +151,7 @@ func Model(spec string) (gimbal.ModelBinding, error) {
 	if resolved.Harness != "claude" {
 		return gimbal.ModelBinding{}, fmt.Errorf("promises model %q runs on %s; the promises ledger needs a Claude model", spec, resolved.Harness)
 	}
-	return gimbal.ModelBinding{Adapter: claude.New(claude.TextOnly()), Model: resolved.Model, Effort: resolved.Effort}, nil
+	return gimbal.ModelBinding{Adapter: claude.New(claudeagent.PermissionModeDontAsk, claude.TextOnly()), Model: resolved.Model, Effort: resolved.Effort}, nil
 }
 
 // Run returns after cancellation has unwound any in-flight batch.

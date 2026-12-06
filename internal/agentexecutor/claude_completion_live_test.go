@@ -1,4 +1,4 @@
-package claude
+package agentexecutor_test
 
 import (
 	"context"
@@ -8,7 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tylergannon/agent-harness/claude"
 	"github.com/tylergannon/gimbal"
+	"github.com/tylergannon/gimbal/internal/modelalias"
 	"github.com/tylergannon/gimbal/internal/workflows/implementation"
 
 	"github.com/tylergannon/gimbal/runstore"
@@ -23,10 +25,14 @@ func TestLiveCompletionScope(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 	ctx = gimbal.Project(ctx, project)
-	adapter := New()
+	adapter := claude.New("bypassPermissions")
 	model := os.Getenv("GIMBAL_CLAUDE_MODEL")
 	if model == "" {
-		model = "claude-haiku-4-5-20251001"
+		selection, err := modelalias.Resolve(modelalias.Selection{Name: "haiku"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		model = selection.Model
 	}
 	var selected string
 	var assessment implementation.Assessment

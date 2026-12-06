@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
+	harness "github.com/tylergannon/agent-harness"
+
 	"github.com/tylergannon/polytype"
 )
 
@@ -13,17 +15,8 @@ import (
 // Polytype shape.
 type JSONText string
 
-// AgentEvent is one OpenCode session event. Adapters supply Type, Data,
-// Metadata, and NativeRef. Gimbal assigns event identity and
-// timestamps before it records or observes the event.
-type AgentEvent struct {
-	Type      string          `json:"type"`
-	ID        string          `json:"id,omitempty"`
-	Created   int64           `json:"created,omitempty"`
-	Data      json.RawMessage `json:"data"`
-	Metadata  json.RawMessage `json:"metadata,omitempty"`
-	NativeRef json.RawMessage `json:"-"`
-}
+// AgentEvent is the streamed event that Gimbal decorates and records.
+type AgentEvent = harness.Event
 
 // LifecycleEvent is one typed change to a run's lifecycle. The interface is
 // sealed: Gimbal produces the concrete variants defined here.

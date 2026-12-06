@@ -86,7 +86,7 @@ such as DOM integration, never for copying or synchronizing application state.
 - Commit, and push, whenever something interesting has happened.
 - Commit hooks have a three-second feedback budget: staged-content, whitespace,
   staged Go formatting, and uncached smoke tests for model aliases, environment
-  files, session state, Pi model codecs, frontend URL state, and release dispatch.
+  files, session state, frontend URL state, and release dispatch.
   Documentation-only commits run index checks. Hooks never rewrite or auto-stage.
 - A cold/slow smoke check stops and prints a visible warning with instructions
   through Lefthook to the committing agent;

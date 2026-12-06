@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
+	harness "github.com/tylergannon/agent-harness"
 	"github.com/tylergannon/gimbal/internal/observation"
 
 	"github.com/tylergannon/gimbal"
@@ -139,7 +140,7 @@ func TestMessagingPreservesInvalidOutputAndRawBytes(t *testing.T) {
 	for i := 1; i <= 3; i++ {
 		turn := effects.WithOwner(ctx, effects.Owner{Run: "run", Task: fmt.Sprintf("turn.%d", i)})
 		result, err := h.RunTurn(effects.WithExecutionIdentity(turn, backend.NewExecutionIdentity("turn")), id, "answer", schema, nil)
-		if i < 3 && (!errors.Is(err, gimbal.ErrInvalidOutput) || string(result.Output) != `{"n":"wrong"}`) {
+		if i < 3 && (!errors.Is(err, harness.ErrInvalidOutput) || string(result.Output) != `{"n":"wrong"}`) {
 			t.Fatalf("invalid answer %q: %v", result.Output, err)
 		}
 		if i == 3 && (err != nil || string(result.Output) != " \n {\"n\":2} \t") {

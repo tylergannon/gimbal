@@ -14,15 +14,18 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tylergannon/gimbal"
-	"github.com/tylergannon/gimbal/agy"
-	"github.com/tylergannon/gimbal/backend"
-	"github.com/tylergannon/gimbal/claude"
-	"github.com/tylergannon/gimbal/codex"
+	harness "github.com/tylergannon/agent-harness"
+	claudeagent "github.com/tylergannon/claude-agent-sdk-go"
 
+	"github.com/tylergannon/agent-harness/agy"
+	"github.com/tylergannon/agent-harness/claude"
+	"github.com/tylergannon/agent-harness/codex"
+	"github.com/tylergannon/gimbal"
+	"github.com/tylergannon/gimbal/backend"
+
+	"github.com/tylergannon/agent-harness/pi"
 	"github.com/tylergannon/gimbal/internal/effects"
 	"github.com/tylergannon/gimbal/internal/executor"
-	"github.com/tylergannon/gimbal/pi"
 )
 
 func init() {
@@ -90,13 +93,13 @@ func native(harness string) (nativeAdapter, error) {
 	var a gimbal.HarnessAdapter
 	switch harness {
 	case "agy":
-		a = agy.New()
+		a = agy.New(agy.Permissions{SkipToolApproval: true})
 	case "pi":
-		a = pi.New()
+		a = pi.New(pi.Config{})
 	case "claude":
-		a = claude.New()
+		a = claude.New(claudeagent.PermissionModeBypassAll)
 	case "codex":
-		a = codex.New()
+		a = codex.New(codex.FullAccess)
 	default:
 		return nil, fmt.Errorf("unsupported executor harness %q", harness)
 	}
@@ -395,7 +398,7 @@ func run(root string, req Request, openNative func(string) (nativeAdapter, error
 		turnErr = errors.Join(turnErr, err)
 	}
 
-	saved := Result{SessionClosedReason: closedReason, Output: result.Output, Usage: result.Usage, Completed: time.Now(), InvalidOutput: errors.Is(turnErr, gimbal.ErrInvalidOutput), Cancelled: turnErr != nil && errors.Is(ctx.Err(), context.Canceled), TimedOut: turnErr != nil && errors.Is(ctx.Err(), context.DeadlineExceeded)}
+	saved := Result{SessionClosedReason: closedReason, Output: result.Output, Usage: result.Usage, Completed: time.Now(), InvalidOutput: errors.Is(turnErr, harness.ErrInvalidOutput), Cancelled: turnErr != nil && errors.Is(ctx.Err(), context.Canceled), TimedOut: turnErr != nil && errors.Is(ctx.Err(), context.DeadlineExceeded)}
 	if turnErr != nil {
 		saved.Error = turnErr.Error()
 	}
@@ -486,7 +489,7 @@ func Wait(ctx context.Context, d executor.Descriptor, onEvent func(gimbal.AgentE
 				return out, &backend.DeliveryUncertain{RequestID: result.NativeRequestID, Accepted: result.NativeAccepted, Err: cause}
 			}
 			if result.InvalidOutput {
-				return out, fmt.Errorf("%w: %s", gimbal.ErrInvalidOutput, result.Error)
+				return out, fmt.Errorf("%w: %s", harness.ErrInvalidOutput, result.Error)
 			}
 			if result.TimedOut {
 				return out, errors.Join(context.DeadlineExceeded, errors.New(result.Error))

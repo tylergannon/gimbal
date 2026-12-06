@@ -241,28 +241,6 @@ func (m *Manager) Create(ctx context.Context, in NewConversation) (Conversation,
 		return Conversation{}, err
 	}
 	in.Model, in.Effort = model, strings.TrimSpace(in.Effort)
-	m.mu.RLock()
-	observedEnvironment := m.environments != nil
-	m.mu.RUnlock()
-	if provider == "opencode" && observedEnvironment {
-		setup, err := m.SetupEnvironment(ctx, in.Environment)
-		if err != nil {
-			return Conversation{}, err
-		}
-		canonical := strings.TrimPrefix(model, "opencode/")
-		if !strings.Contains(canonical, "/") {
-			canonical = "opencode/" + canonical
-		}
-		offered := false
-		for _, harness := range setup.Harnesses {
-			if harness.ID == provider && (slices.Contains(harness.Models, model) || slices.Contains(harness.Models, "opencode/"+canonical)) {
-				offered = true
-			}
-		}
-		if !offered {
-			return Conversation{}, fmt.Errorf("conversation: OpenCode model %q is unavailable on %s; choose a model from Harness and model", model, setup.Machine)
-		}
-	}
 	if in.Environment != "" && in.Environment != environments.Local {
 		m.mu.RLock()
 		service, projectID := m.environments, m.projectID
@@ -684,9 +662,7 @@ func (m *Manager) save(item *Conversation) error {
 }
 
 // providerModel returns the model as a Gimbal selection name that resolves to
-// provider's harness. OpenCode and Pi native ids are ambiguous without their
-// harness prefix (a bare "gpt-5-nano" resolves to Codex), so the selected
-// provider decides the prefix rather than the model string's shape.
+// provider's harness. Pi selections include the harness prefix.
 func providerModel(provider, model string) (string, string, error) {
 	if model == "" {
 		name := map[string]string{"codex": "luna", "claude": "haiku", "agy": "flash", "pi": "deepseek-flash"}[provider]
@@ -704,14 +680,6 @@ func providerModel(provider, model string) (string, string, error) {
 	}
 	switch provider {
 	case "codex", "claude", "agy":
-		return providerSelection(provider, model)
-	case "opencode":
-		if model == "" {
-			return "", "", errors.New("conversation: choose an OpenCode model from this machine's catalog")
-		}
-		if !strings.HasPrefix(model, "opencode/") {
-			model = "opencode/" + model
-		}
 		return providerSelection(provider, model)
 	case "pi":
 		if strings.HasPrefix(model, "diffusion/") {

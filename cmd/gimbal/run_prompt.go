@@ -51,7 +51,7 @@ func runPrompt(args []string, stdout, stderr io.Writer, getenv func(string) stri
 		flags.PrintDefaults()
 	}
 	var options runPromptOptions
-	flags.StringVar(&options.model, "model", "", "model name or alias; defaults to latest sol inside Claude, latest opus inside ChatGPT/Codex; resume keeps the saved model; Pi: pi/diffusion/MODEL; OpenCode: opencode/MODEL or opencode/PROVIDER/MODEL")
+	flags.StringVar(&options.model, "model", "", "model name or alias; defaults to latest sol inside Claude, latest opus inside ChatGPT/Codex; resume keeps the saved model; Pi: pi/diffusion/MODEL")
 	flags.StringVar(&options.modelVersion, "model-version", "", "exact model-family version")
 	flags.StringVar(&options.effort, "effort", "", "reasoning effort: low, medium, high, xhigh, or max")
 	flags.StringVar(&options.outputSchema, "output-schema", "", "exact JSON Schema for structured output; omit for plain text")

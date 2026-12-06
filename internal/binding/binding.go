@@ -12,7 +12,6 @@ import (
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/internal/agentexecutor"
 	"github.com/tylergannon/gimbal/internal/modelalias"
-	"github.com/tylergannon/gimbal/opencode"
 )
 
 // Parse reads "model" or "model:effort", resolves the model through
@@ -49,8 +48,6 @@ func Adapter(harness string) (gimbal.HarnessAdapter, error) {
 	switch harness {
 	case "agy", "claude", "codex", "pi":
 		return agentexecutor.New(harness), nil
-	case "opencode":
-		return opencode.New(), nil
 	default:
 		return nil, fmt.Errorf("unknown harness %q", harness)
 	}
@@ -61,7 +58,6 @@ func Adapter(harness string) (gimbal.HarnessAdapter, error) {
 // given no model is an error naming its flag.
 func Roles(specs map[gimbal.WorkflowRole]string) (map[gimbal.WorkflowRole]gimbal.ModelBinding, error) {
 	bound := map[string]gimbal.ModelBinding{}
-	var sharedOpenCode gimbal.HarnessAdapter
 	models := make(map[gimbal.WorkflowRole]gimbal.ModelBinding, len(specs))
 	for _, role := range slices.Sorted(maps.Keys(specs)) {
 		spec := specs[role]
@@ -73,17 +69,9 @@ func Roles(specs map[gimbal.WorkflowRole]string) (map[gimbal.WorkflowRole]gimbal
 			if err != nil {
 				return nil, fmt.Errorf("--%s: %w", role, err)
 			}
-			var adapter gimbal.HarnessAdapter
-			if resolved.Harness == "opencode" && sharedOpenCode != nil {
-				adapter = sharedOpenCode
-			} else {
-				adapter, err = Adapter(resolved.Harness)
-				if err != nil {
-					return nil, fmt.Errorf("--%s: model %q: %w", role, spec, err)
-				}
-				if resolved.Harness == "opencode" {
-					sharedOpenCode = adapter
-				}
+			adapter, err := Adapter(resolved.Harness)
+			if err != nil {
+				return nil, fmt.Errorf("--%s: %w", role, err)
 			}
 			bound[spec] = gimbal.ModelBinding{Adapter: adapter, Model: resolved.Model, Effort: resolved.Effort}
 		}

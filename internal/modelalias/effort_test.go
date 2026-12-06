@@ -21,7 +21,6 @@ func TestExplicitEffortUsesKnownModelSupport(t *testing.T) {
 		{"agy", "gemini-3.8-flash-low", "high", false},
 		{"agy", "gemini-3.8-flash-low", "low", true},
 		{"pi", "diffusion/glm-5.3", "high", false},
-		{"opencode", "opencode/gpt-5-nano", "high", false},
 	} {
 		if got := slices.Contains(Efforts(tc.harness, tc.model), tc.effort); got != tc.supported {
 			t.Errorf("%s/%s/%s: %v", tc.harness, tc.model, tc.effort, got)

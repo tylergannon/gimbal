@@ -135,7 +135,7 @@ func Newest() (map[string][]string, error) {
 	return newest, nil
 }
 
-var harnesses = map[string]string{"openai": "codex", "anthropic": "claude", "gemini": "agy", "opencode": "opencode", "diffusion": "pi"}
+var harnesses = map[string]string{"openai": "codex", "anthropic": "claude", "gemini": "agy", "diffusion": "pi"}
 
 func Resolve(selection Selection) (ResolvedSelection, error) {
 	var override model
@@ -180,17 +180,6 @@ func resolve(selection Selection, override model) (ResolvedSelection, error) {
 		entry = model{alias: selection.Name, provider: "diffusion", native: "diffusion/" + after}
 		known = true
 	}
-	if after, ok := strings.CutPrefix(selection.Name, "opencode/"); ok {
-		modelID := after
-		if modelID == "" || strings.HasPrefix(modelID, "/") || strings.HasSuffix(modelID, "/") || strings.Contains(modelID, "//") {
-			return ResolvedSelection{}, fmt.Errorf("invalid OpenCode model name %q; expected opencode/<model-id> or opencode/<provider>/<model-id>", selection.Name)
-		}
-		if selection.VersionPresent {
-			return ResolvedSelection{}, fmt.Errorf("OpenCode model name %q already selects a model and cannot also declare version", selection.Name)
-		}
-		entry = model{alias: selection.Name, provider: "opencode", native: modelID}
-		known = true
-	}
 	if selection.VersionPresent {
 		if _, isFamily := families[selection.Name]; known && !isFamily {
 			return ResolvedSelection{}, fmt.Errorf("model name %q already selects a version and cannot also declare version", selection.Name)
@@ -216,7 +205,7 @@ func resolve(selection Selection, override model) (ResolvedSelection, error) {
 
 	effort := entry.effort
 	fixedEffort := ""
-	if entry.provider != "opencode" && entry.provider != "diffusion" {
+	if entry.provider != "diffusion" {
 		fixedEffort = nativeEffort(entry.native)
 	}
 	if fixedEffort != "" {

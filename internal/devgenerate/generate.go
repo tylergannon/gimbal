@@ -243,8 +243,6 @@ func (g *Generator) run(ctx context.Context, selected []bool, stockPackages []st
 				polytype.DeclareType(polytype.TypeSpec{PackagePath: module + "/workflow", Name: "Graph"}),
 				polytype.SealedUnion[workflow.Operation]("kind", polytype.Snake),
 			), codegen.Options{TargetDir: filepath.Join(g.root, p.dir), TypeScript: &codegen.TypeScriptOptions{Dir: filepath.Join(g.root, "web/src/lib/workflow")}})
-		case "openapi":
-			wrote, err = g.openapi(ctx)
 		default:
 			continue
 		}

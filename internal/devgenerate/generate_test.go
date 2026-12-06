@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/tylergannon/gimbal/internal/builtin"
 	"github.com/tylergannon/skgo/devgen"
@@ -77,9 +76,6 @@ func TestSelectionUsesDependenciesRemovedInputsAndOutputOwnership(t *testing.T) 
 		if p.id == "graph:review" || p.id == "observation-types" {
 			p.dependencies.dirs[shared] = true
 		}
-		if p.id == "opencode" {
-			p.dependencies.files[filepath.Join(root, "opencode/types.json")] = true
-		}
 	}
 	for _, tc := range []struct {
 		name, path string
@@ -90,7 +86,6 @@ func TestSelectionUsesDependenciesRemovedInputsAndOutputOwnership(t *testing.T) 
 		{"deleted dependency directory", "shared", []string{"observation-types", "graph:review"}},
 		{"missing observation output", "web/src/lib/observation/types.ts", []string{"observation-types"}},
 		{"missing graph", "internal/workflows/conversation/workflow_gen.go", []string{"graph:conversation"}},
-		{"missing non-Go input", "opencode/types.json", []string{"opencode"}},
 		{"new Go member", "internal/workflows/review/new.go", []string{"graph:review", "schema:internal/workflows/review"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -145,51 +140,6 @@ func TestPartialSchemaWritesSurviveErrorAndNoOpRetry(t *testing.T) {
 	changed, err = g.run(context.Background(), []bool{true}, nil, false, nil)
 	if changed || err != nil || !g.initialized {
 		t.Fatalf("retry changed=%v error=%v initialized=%v", changed, err, g.initialized)
-	}
-}
-
-func TestOpenAPIPublicationSkipsEqualAndRepairsMissing(t *testing.T) {
-	root := t.TempDir()
-	dir := filepath.Join(root, "opencode")
-	write(t, filepath.Join(dir, "types.cfg.yaml"), "output: types.gen.go\n", 0644)
-	command := filepath.Join(root, "go-fixture")
-	// The fixed adapter passes a temporary configuration. The fixture
-	// intentionally writes unconditionally, as the actual OpenAPI CLI does.
-	write(t, command, `#!/bin/sh
-set -eu
-test "$(basename "$PWD")" = opencode
-application=$(cd .. && pwd)
-while [ "$1" != '--config' ]; do shift; done
-shift
-case "$1" in "$application"/*) echo 'configuration scratch is watched' >&2; exit 1;; esac
-output=$(sed -n 's/^output: //p' "$1")
-case "$output" in "$application"/*) echo 'output scratch is watched' >&2; exit 1;; esac
-printf 'package opencode\n' > "$output"
-`, 0755)
-	g := &Generator{root: root, goCommand: command}
-	changed, err := g.openapi(context.Background())
-	if !changed || err != nil {
-		t.Fatalf("initial changed=%v err=%v", changed, err)
-	}
-	output := filepath.Join(dir, "types.gen.go")
-	if raw, err := os.ReadFile(output); err != nil || string(raw) != "package opencode\n" {
-		t.Fatalf("published OpenAPI bytes %q: %v", raw, err)
-	}
-	stamp := time.Unix(1234567890, 0)
-	if err := os.Chtimes(output, stamp, stamp); err != nil {
-		t.Fatal(err)
-	}
-	changed, err = g.openapi(context.Background())
-	info, statErr := os.Stat(output)
-	if changed || err != nil || statErr != nil || !info.ModTime().Equal(stamp) {
-		t.Fatalf("equal changed=%v err=%v statErr=%v", changed, err, statErr)
-	}
-	if err := os.Remove(output); err != nil {
-		t.Fatal(err)
-	}
-	changed, err = g.openapi(context.Background())
-	if !changed || err != nil {
-		t.Fatalf("repair changed=%v err=%v", changed, err)
 	}
 }
 

@@ -17,10 +17,6 @@ func TestSelectedHarnessSurvivesRoleBinding(t *testing.T) {
 		provider, model, effort string
 		stored, native, adapter string
 	}{
-		{"opencode", "opencode/gpt-5-nano", "", "opencode/gpt-5-nano", "gpt-5-nano", "opencode"},
-		{"opencode", "gpt-5-nano", "", "opencode/gpt-5-nano", "gpt-5-nano", "opencode"},
-		{"opencode", "anthropic/claude-haiku-4-5", "", "opencode/anthropic/claude-haiku-4-5", "anthropic/claude-haiku-4-5", "opencode"},
-		{"opencode", "opencode/opencode/gpt-5-nano", "", "opencode/opencode/gpt-5-nano", "opencode/gpt-5-nano", "opencode"},
 		{"codex", "gpt-6-luna", "high", "gpt-6-luna", "gpt-6-luna", "codex"},
 		{"claude", "claude-haiku-4-5", "", "claude-haiku-4-5", "claude-haiku-4-5", "claude"},
 		{"pi", "diffusion/glm-5.3", "", "pi/diffusion/glm-5.3", "diffusion/glm-5.3", "pi"},
@@ -47,14 +43,9 @@ func TestSelectedHarnessSurvivesRoleBinding(t *testing.T) {
 				t.Errorf("bound model = %q, want %q", bound.Model, tc.native)
 			}
 			adapter := fmt.Sprintf("%T", bound.Adapter)
-			if (tc.adapter == "opencode") != strings.Contains(adapter, "opencode") {
-				t.Errorf("adapter %s does not serve %s", adapter, tc.adapter)
-			}
-			if tc.adapter != "opencode" {
-				want, _ := binding.Adapter(tc.adapter)
-				if adapter != fmt.Sprintf("%T", want) {
-					t.Errorf("adapter %s, want %T for %s", adapter, want, tc.adapter)
-				}
+			want, _ := binding.Adapter(tc.adapter)
+			if adapter != fmt.Sprintf("%T", want) {
+				t.Errorf("adapter %s, want %T for %s", adapter, want, tc.adapter)
 			}
 		})
 	}
@@ -63,7 +54,7 @@ func TestSelectedHarnessSurvivesRoleBinding(t *testing.T) {
 // A saved session whose model would run on another harness fails before
 // the workflow starts, instead of surfacing that harness's account error.
 func TestRoleSpecRefusesModelOfAnotherHarness(t *testing.T) {
-	_, err := RoleSpec(Conversation{Provider: "opencode", Model: "gpt-5-nano"})
+	_, err := RoleSpec(Conversation{Provider: "claude", Model: "gpt-5-nano"})
 	if err == nil || !strings.Contains(err.Error(), "runs on codex") {
 		t.Fatalf("RoleSpec = %v, want refusal naming codex", err)
 	}

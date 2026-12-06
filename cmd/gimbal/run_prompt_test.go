@@ -27,8 +27,6 @@ func TestResolvePromptModelPrecedence(t *testing.T) {
 		{name: "explicit model overrides Codex default", caller: promptCallerCodex, options: runPromptOptions{model: "luna"}, harness: "codex", alias: "luna"},
 		{name: "explicit model overrides Claude default", caller: promptCallerClaude, options: runPromptOptions{model: "haiku"}, harness: "claude", alias: "haiku"},
 		{name: "explicit flash effort", caller: promptCallerCodex, options: runPromptOptions{model: "flash", effort: "low"}, harness: "agy"},
-		{name: "OpenCode default provider", caller: promptCallerNone, options: runPromptOptions{model: "opencode/ling-3.0-flash-fin-free"}, harness: "opencode"},
-		{name: "OpenCode explicit provider", caller: promptCallerNone, options: runPromptOptions{model: "opencode/opencode/ling-3.0-flash-fin-free"}, harness: "opencode"},
 		{name: "Pi Diffusion model", caller: promptCallerNone, options: runPromptOptions{model: "pi/diffusion/deepseek-4.1-flash"}, harness: "pi"},
 		{name: "Pi GLM model", caller: promptCallerNone, options: runPromptOptions{model: "pi/diffusion/glm-5.3-flash"}, harness: "pi"},
 		{name: "standalone requires model", caller: promptCallerNone, wantErr: true},

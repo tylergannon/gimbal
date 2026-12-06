@@ -45,7 +45,7 @@ func discover(ctx context.Context, root, goCommand string, producers []producer)
 	args := []string{"list", "-e", "-deps", "-json", "-tags=jsonschema"}
 	seen := map[string]bool{}
 	for _, p := range producers {
-		if p.kind != "openapi" && !seen[p.dir] {
+		if !seen[p.dir] {
 			seen[p.dir] = true
 			args = append(args, "./"+p.dir)
 		}
@@ -95,20 +95,14 @@ func discover(ctx context.Context, root, goCommand string, producers []producer)
 				visit(dependency)
 			}
 		}
-		if p.kind != "openapi" {
-			name := module
-			if p.dir != "." {
-				name += "/" + p.dir
-			}
-			if _, ok := packages[name]; !ok {
-				return nil, fmt.Errorf("generation source package missing: %s", name)
-			}
-			visit(name)
-		} else {
-			for _, file := range []string{"types.json", "types.cfg.yaml", "generate.go"} {
-				m.files[filepath.Join(root, p.dir, file)] = true
-			}
+		name := module
+		if p.dir != "." {
+			name += "/" + p.dir
 		}
+		if _, ok := packages[name]; !ok {
+			return nil, fmt.Errorf("generation source package missing: %s", name)
+		}
+		visit(name)
 		result[i] = m
 	}
 	return result, nil

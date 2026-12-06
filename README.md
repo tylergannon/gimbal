@@ -3,7 +3,7 @@
 **Agent workflows that read like pseudocode.** Gimbal is a Go runtime for
 multi-agent workflows: write the workflow as a plain Go function, and Gimbal
 gives it scoped context, planner loops, supervision, and a live console, on
-Codex, Claude Code, Antigravity, OpenCode, or your own harness.
+Codex, Claude Code, Antigravity, Pi, or your own harness.
 
 [![The Gimbal console showing a planner loop with a watched coding turn](https://gimbal-view.fly.dev/shots/console.png)](https://gimbal-view.fly.dev/)
 
@@ -12,7 +12,7 @@ Codex, Claude Code, Antigravity, OpenCode, or your own harness.
 - **[Primitives for agent work](https://gimbal-view.fly.dev/docs/primitives/)** — scoped context delivery, promise loops, supervision, and a graph read from your source.
 - **[Curated roles, bound to models](https://gimbal-view.fly.dev/docs/roles/)** — workflows name kinds of cognitive work; a run binds each to a harness, model, and effort.
 - **[Built-in workflows](https://gimbal-view.fly.dev/docs/built-in/)** — `implement`, `review`, `research-document`, and `pyramid-summary` from the command line.
-- **[Any harness](https://gimbal-view.fly.dev/docs/harnesses/)** — Codex, Claude Code, Antigravity, and OpenCode adapters ship in the box; five methods add another.
+- **[Any harness](https://gimbal-view.fly.dev/docs/harnesses/)** — Codex, Claude Code, Antigravity, and Pi adapters ship in the box; five methods add another.
 
 Start with the [quickstart](https://gimbal-view.fly.dev/docs/quickstart/).
 The public programming contract is the root package's Godoc and compiling
@@ -204,23 +204,6 @@ custom `sol` override.
 Run `gimbal resolve-model astra` to check the selected model. Remove an
 entry to return to the built-in default. Explicit effort flags still apply,
 and existing sessions retain their selected model.
-
-Select the legacy OpenCode adapter with `opencode/<model-id>`, or name an
-explicit OpenCode provider with `opencode/<provider>/<model-id>`. The same
-forms work with `gimbal run-prompt --model` and every workflow role-model flag:
-
-```sh
-gimbal run-prompt --model opencode/ling-3.0-flash-fin-free "Reply exactly OK"
-gimbal run review --code-review opencode/opencode/ling-3.0-flash-fin-free --goal "Review the current changes."
-```
-
-The shared server starts on first use and remains running when a session
-closes. `gimbal opencode start` is idempotent; `gimbal opencode stop` stops the
-server and interrupts its active work. Runtime state defaults to
-`~/.gimbal/opencode`; set `GIMBAL_OPENCODE_DIR` for another default or pass
-`--state-dir` to those lifecycle commands. Raw request, result, and SSE capture
-files are under `<state-dir>/captures/` for correlating native events with
-completed turns.
 
 Use Pi with `pi/diffusion/<model-id>` in `gimbal run-prompt --model` or a
 workflow role flag, for example `deepseek-flash`.

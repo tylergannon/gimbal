@@ -3,7 +3,7 @@ package modelalias
 import "slices"
 
 // Efforts offers supported explicit choices for catalogued native models.
-// Unknown model capabilities, Pi and OpenCode variants stay at harness Default.
+// Unknown model capabilities, and Pi variants stay at harness Default.
 // This belongs beside alias/native selection, not in a second UI model catalog.
 func Efforts(harness, native string) []string {
 	if harness == "agy" {

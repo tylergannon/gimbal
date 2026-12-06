@@ -125,15 +125,6 @@ Do not turn general cost pressure into blanket overrides across unrelated
 roles. Before an override, read every role line in `--help` and state the
 resulting mapping. Record the models actually used in the result report.
 
-OpenCode models are explicit: `opencode/<model-id>` selects OpenCode's
-`opencode` provider, while `opencode/<provider>/<model-id>` selects another
-provider configured in OpenCode. Both forms work on workflow role flags and on
-`gimbal run-prompt --model`. The shared server starts on first use and survives
-session close. Its state defaults to `~/.gimbal/opencode`, or
-`GIMBAL_OPENCODE_DIR`; `gimbal opencode start|stop [--state-dir DIR]` manages
-it directly, and stop interrupts active work. Raw request/result/SSE captures
-are written to `<state-dir>/captures/`.
-
 For Pi with Diffusion Router, discover the model IDs available to the current
 key that support chat and tools:
 

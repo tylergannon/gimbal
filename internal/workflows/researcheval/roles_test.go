@@ -1,7 +1,6 @@
 package researcheval
 
 import (
-	"math"
 	"testing"
 
 	"github.com/tylergannon/gimbal/internal/observation"
@@ -21,8 +20,8 @@ func TestRoleMeasurementsCombinesParallelSessionsWithoutCallingTheirTimeElapsed(
 			"c1": {Session: "c", Started: 4000, Ended: 5000, Duration: 1000},
 		},
 		TurnUsage: map[string]map[string]observation.Usage{
-			"a1": {"gpt-5.6-luna": {Tokens: observation.Tokens{Input: 1_000_000, CacheRead: 100, CacheWrite: 200, Output: 100_000, Reasoning: 300}}},
-			"b1": {"gpt-5.6-luna": {Tokens: observation.Tokens{Input: 2_000_000, CacheRead: 400, CacheWrite: 500, Output: 200_000, Reasoning: 600}}},
+			"a1": {"fixture-model": {Tokens: observation.Tokens{Input: 1_000_000, CacheRead: 100, CacheWrite: 200, Output: 100_000, Reasoning: 300}, StatedCost: 0.125}},
+			"b1": {"fixture-model": {Tokens: observation.Tokens{Input: 2_000_000, CacheRead: 400, CacheWrite: 500, Output: 200_000, Reasoning: 600}, StatedCost: 0.25}},
 			"a2": {"private-model": {Tokens: observation.Tokens{Input: 17}, StatedCost: 0.25}},
 			"c1": {"private-model": {Tokens: observation.Tokens{Output: 23}, StatedCost: 0.5}},
 		},
@@ -36,11 +35,10 @@ func TestRoleMeasurementsCombinesParallelSessionsWithoutCallingTheirTimeElapsed(
 		t.Fatalf("parallel workload: %+v", research)
 	}
 	want := observation.Tokens{Input: 3_000_000, CacheRead: 500, CacheWrite: 700, Output: 300_000, Reasoning: 900}
-	if research.ByModel["gpt-5.6-luna"].Tokens != want || len(research.ByModel) != 2 {
+	if research.ByModel["fixture-model"].Tokens != want || len(research.ByModel) != 2 {
 		t.Fatalf("actual model usage: %+v", research.ByModel)
 	}
-	priced, known := observation.TotalCost(observation.Total{ByModel: map[string]observation.Usage{"gpt-5.6-luna": {Tokens: want}}})
-	if !known || !research.CostKnown || math.Abs(research.CostUSD-(priced+0.25)) > 1e-12 {
+	if !research.CostKnown || research.CostUSD != 0.625 {
 		t.Fatalf("research cost: %+v", research)
 	}
 	if !rows[0].CostKnown || rows[0].CostUSD != 0.5 || rows[0].ByModel["private-model"].Output != 23 {

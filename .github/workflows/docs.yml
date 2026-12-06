@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -28,9 +29,27 @@ jobs:
       - run: cp .github/pages/index.html .github/pages/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
+        id: upload
         with:
           name: ${{ env.PAGES_ARTIFACT }}
           path: .github/pages
+      - name: Wait for the uploaded Pages artifact
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          for attempt in {1..15}; do
+            if listed_id=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              -f name="$PAGES_ARTIFACT" --jq '.artifacts[] | select(.expired == false) | .id') &&
+              [[ -n $ARTIFACT_ID && "$listed_id" == "$ARTIFACT_ID" ]]; then
+              echo "Pages artifact $PAGES_ARTIFACT ($ARTIFACT_ID) is visible after $attempt check(s)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Pages artifact $PAGES_ARTIFACT ($ARTIFACT_ID) did not appear in the workflow run."
+          exit 1
       - uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT }}

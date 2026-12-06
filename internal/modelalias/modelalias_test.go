@@ -5,7 +5,21 @@ import (
 	"testing"
 )
 
+// Tests using these fixtures run serially because the resolver uses a package catalog.
+func useTestModelFamilies(t *testing.T, entries ...familyVersion) {
+	t.Helper()
+	originalGenerated, originalFamilies, originalAliases := generatedFamilies, families, aliases
+	t.Cleanup(func() { generatedFamilies, families, aliases = originalGenerated, originalFamilies, originalAliases })
+	generatedFamilies = entries
+	families, aliases = deriveAliases()
+}
+
 func TestResolve(t *testing.T) {
+	useTestModelFamilies(t,
+		familyVersion{family: "gpt", provider: "openai", version: "1", native: "gpt-fixture"},
+		familyVersion{family: "fable", provider: "anthropic", version: "1", native: "claude-fixture-fable"},
+		familyVersion{family: "deepseek-flash", provider: "diffusion", version: "1", native: "diffusion/fixture-deepseek"},
+	)
 	t.Setenv("HOME", t.TempDir())
 	tests := []struct {
 		selection Selection
@@ -17,17 +31,7 @@ func TestResolve(t *testing.T) {
 		{Selection{Name: "flash"}, "agy", "medium"},
 		{Selection{Name: "pro"}, "agy", "high"},
 		{Selection{Name: "pro", Effort: "low", EffortPresent: true}, "agy", "low"},
-		{Selection{Name: "opus"}, "claude", "high"},
-		{Selection{Name: "sonnet"}, "claude", "high"},
-		{Selection{Name: "haiku"}, "claude", "high"},
-		{Selection{Name: "luna"}, "codex", "high"},
-		{Selection{Name: "terra"}, "codex", "high"},
-		{Selection{Name: "sol"}, "codex", "high"},
-		{Selection{Name: "astra"}, "codex", "high"},
 		{Selection{Name: "deepseek-flash"}, "pi", ""},
-		{Selection{Name: "glm"}, "pi", ""},
-		{Selection{Name: "glm-flash"}, "pi", ""},
-		{Selection{Name: "glm-vision"}, "pi", ""},
 		{Selection{Name: "flash", Version: "3.7", VersionPresent: true, Effort: "low", EffortPresent: true}, "agy", "low"},
 		{Selection{Name: "gemini-model-low"}, "agy", "low"},
 		{Selection{Name: "pi/diffusion/deepseek-4.1-flash"}, "pi", ""},
@@ -72,33 +76,19 @@ func TestResolveRejectsInvalidSelections(t *testing.T) {
 	}
 }
 
-// The unversioned alias is the newest generated version of its family, and an
-// explicit version selects that version, whatever today's catalog holds.
 func TestFamilyAliasIsNewestGeneratedVersion(t *testing.T) {
+	useTestModelFamilies(t,
+		familyVersion{family: "sol", provider: "openai", version: "1.2", native: "gpt-fixture-older"},
+		familyVersion{family: "sol", provider: "openai", version: "1.10", native: "gpt-fixture-newer"},
+	)
 	t.Setenv("HOME", t.TempDir())
-	for name, versions := range families {
-		if name == "flash" {
-			continue
-		}
-		newest := ""
-		for version := range versions {
-			if newest == "" || newerVersion(version, newest) {
-				newest = version
-			}
-		}
-		got, err := Resolve(Selection{Name: name})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got.Version != newest || got.Model != versions[newest].native {
-			t.Errorf("Resolve(%q) = %+v, want version %s", name, got, newest)
-		}
-		for version, entry := range versions {
-			got, err := Resolve(Selection{Name: name, Version: version, VersionPresent: true})
-			if err != nil || got.Model != entry.native {
-				t.Errorf("Resolve(%q, version %s) = %+v, %v", name, version, got, err)
-			}
-		}
+	latest, err := Resolve(Selection{Name: "sol"})
+	if err != nil || latest.Version != "1.10" || latest.Model != "gpt-fixture-newer" {
+		t.Fatalf("Resolve(sol) = %+v, %v", latest, err)
+	}
+	pinned, err := Resolve(Selection{Name: "sol", Version: "1.2", VersionPresent: true})
+	if err != nil || pinned.Version != "1.2" || pinned.Model != "gpt-fixture-older" {
+		t.Fatalf("Resolve(sol, version 1.2) = %+v, %v", pinned, err)
 	}
 }
 

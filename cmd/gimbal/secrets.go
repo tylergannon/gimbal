@@ -29,8 +29,6 @@ func needsSecrets(args []string) bool {
 		return false
 	case "audit-index":
 		return false
-	case "opencode":
-		return len(args) > 1 && args[1] == "start"
 	default:
 		return true
 	}

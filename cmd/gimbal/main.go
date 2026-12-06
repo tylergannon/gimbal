@@ -11,7 +11,6 @@ import (
 	"io"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"strings"
 	"syscall"
 
@@ -22,7 +21,6 @@ import (
 	"github.com/tylergannon/gimbal/internal/gimballint"
 	"github.com/tylergannon/gimbal/internal/invocation"
 	"github.com/tylergannon/gimbal/internal/runner"
-	"github.com/tylergannon/gimbal/opencode"
 	"github.com/tylergannon/gimbal/web"
 	"golang.org/x/tools/go/analysis/singlechecker"
 )
@@ -107,7 +105,7 @@ func routeAnalysis(args []string) ([]string, bool) {
 func isOrdinaryCLI(args []string) bool {
 	if len(args) > 0 {
 		switch args[0] {
-		case "agent-executor", "generate", "run-prompt", "run", "runs", "watch", "steer", "count-tokens", "resolve-model", "audit-index", "opencode", "upload-artifact", "user", "secrets-server":
+		case "agent-executor", "generate", "run-prompt", "run", "runs", "watch", "steer", "count-tokens", "resolve-model", "audit-index", "upload-artifact", "user", "secrets-server":
 			return true
 		}
 	}
@@ -184,68 +182,8 @@ Only provisioned users may sign in when authentication is selected. The optional
 		DisableFlagParsing: true,
 		RunE:               func(_ *cobra.Command, args []string) error { return runPrompt(args, stdout, stderr, getenv) },
 	})
-	root.AddCommand(newMessagingWorkerCommand(), newMessagingWatchCommand(), newGenerateCommand(), newDaemonCommand(), newDesktopEnvironmentCommand(), newRunsCommand(), newWatchCommand(), newSteerCommand(), newCancelCommand(), newCountTokensCommand(), newResolveModelCommand(), newAuditIndexCommand(stdout), newOpenCodeCommand(stdout, getenv), newUserCommand())
+	root.AddCommand(newMessagingWorkerCommand(), newMessagingWatchCommand(), newGenerateCommand(), newDaemonCommand(), newDesktopEnvironmentCommand(), newRunsCommand(), newWatchCommand(), newSteerCommand(), newCancelCommand(), newCountTokensCommand(), newResolveModelCommand(), newAuditIndexCommand(stdout), newUserCommand())
 	return root
-}
-
-func newOpenCodeCommand(stdout io.Writer, getenv func(string) string) *cobra.Command {
-	command := &cobra.Command{
-		Use:   "opencode",
-		Short: "Manage Gimbal's shared OpenCode server",
-		Long: `Manage the shared OpenCode server used by opencode/MODEL and
-opencode/PROVIDER/MODEL selections. State defaults to ~/.gimbal/opencode;
-GIMBAL_OPENCODE_DIR changes that default. Raw adapter captures are written
-under the selected state directory's captures/ subdirectory.`,
-		Args: cobra.NoArgs,
-	}
-	defaultStateDir := strings.TrimSpace(getenv("GIMBAL_OPENCODE_DIR"))
-	if defaultStateDir == "" && strings.TrimSpace(getenv("HOME")) != "" {
-		defaultStateDir = filepath.Join(getenv("HOME"), ".gimbal", "opencode")
-	}
-
-	var startStateDir string
-	start := &cobra.Command{
-		Use:     "start",
-		Short:   "Start the shared OpenCode server if it is not already running",
-		Example: "  gimbal opencode start\n  gimbal opencode start --state-dir .gimbal/opencode",
-		Args:    cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			info, err := opencode.StartServer(cmd.Context(), startStateDir)
-			if err != nil {
-				return err
-			}
-			if info.Started {
-				_, err = fmt.Fprintf(stdout, "OpenCode started at %s (pid %d)\n", info.URL, info.PID)
-			} else {
-				_, err = fmt.Fprintf(stdout, "OpenCode already running at %s (pid %d)\n", info.URL, info.PID)
-			}
-			return err
-		},
-	}
-	start.Flags().StringVar(&startStateDir, "state-dir", defaultStateDir, "shared runtime state directory")
-
-	var stopStateDir string
-	stop := &cobra.Command{
-		Use:     "stop",
-		Short:   "Stop the shared OpenCode server and interrupt its active work",
-		Example: "  gimbal opencode stop\n  gimbal opencode stop --state-dir .gimbal/opencode",
-		Args:    cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			stopped, err := opencode.StopServer(cmd.Context(), stopStateDir)
-			if err != nil {
-				return err
-			}
-			if stopped {
-				_, err = fmt.Fprintln(stdout, "OpenCode stopped")
-			} else {
-				_, err = fmt.Fprintln(stdout, "OpenCode is not running")
-			}
-			return err
-		},
-	}
-	stop.Flags().StringVar(&stopStateDir, "state-dir", defaultStateDir, "shared runtime state directory")
-	command.AddCommand(start, stop)
-	return command
 }
 
 // serverFlags shape the web application of every command that runs one.

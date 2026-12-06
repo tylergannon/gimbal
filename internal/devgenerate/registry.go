@@ -24,7 +24,6 @@ func registry() []producer {
 		{id: "schema:.", dir: ".", kind: "schema", outputs: []string{"jsonschema_gen.go", "jsonschema"}},
 		{id: "workflow-types", dir: "workflow", kind: "workflow-types", outputs: []string{"workflow/polytype_gen.go", "web/src/lib/workflow/types.ts"}},
 		{id: "observation-types", dir: "internal/observation", kind: "observation-types", outputs: []string{"web/src/lib/observation/types.ts"}},
-		{id: "opencode", dir: "opencode", kind: "openapi", outputs: []string{"opencode/types.gen.go"}},
 	}
 	for _, pkg := range []string{"implementinterview", "implementation", "notebook", "pyramidsummary", "researcheval", "researchdocument", "review", "servicecheck"} {
 		dir := "internal/workflows/" + pkg
@@ -64,8 +63,6 @@ func validateDeclarations(root string, producers []producer) error {
 			add(p.dir, "go tool polytype --validate")
 		case "workflow-types":
 			add(p.dir, "go tool polytype --typescript ../web/src/lib/workflow")
-		case "openapi":
-			add(p.dir, "go tool oapi-codegen --config types.cfg.yaml types.json")
 		case "graph":
 			add(p.dir, "go run "+module+"/internal/generate/gimbalgen -entry "+p.entry+" -name "+p.name)
 		}

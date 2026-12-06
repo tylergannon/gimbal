@@ -97,8 +97,6 @@ func TestNeedsSecrets(t *testing.T) {
 		{[]string{"upload-artifact", "proof.png"}, true},
 		{[]string{"runs"}, false},
 		{[]string{"secrets-server"}, false},
-		{[]string{"opencode", "start"}, true},
-		{[]string{"opencode", "stop"}, false},
 		{[]string{"--help"}, false},
 		{[]string{"run", "--help"}, false},
 		{[]string{"--version"}, false},

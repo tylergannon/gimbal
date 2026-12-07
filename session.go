@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/tylergannon/agent-harness"
 	"strconv"
 	"strings"
 	"sync"
@@ -294,7 +295,7 @@ func generateResponse(ctx context.Context, s *Session, prompt string, onEvent fu
 		if err == nil {
 			return raw, nil
 		}
-		if !errors.Is(err, ErrInvalidOutput) {
+		if !errors.Is(err, harness.ErrInvalidOutput) {
 			// Projector gaps stay inside Claude's observer. This is a failure
 			// returned by Claude or its SDK after the native turn stopped.
 			if strings.Contains(err.Error(), "claude:") && strings.Contains(err.Error(), "unknown tool_use_id") {
@@ -461,7 +462,7 @@ func (s *Session) turn(ctx context.Context, prompt string, schema json.RawMessag
 			return err
 		}
 		if step, carried := stepUsage(stamped); carried {
-			turnUsage.add(step)
+			addUsage(&turnUsage, step)
 			return s.recordUsage(step, native, turnID, wrapped)
 		}
 		return nil
@@ -614,7 +615,7 @@ func (s *Session) turn(ctx context.Context, prompt string, schema json.RawMessag
 		}
 		return nil, err
 	}
-	if errors.Is(err, ErrInvalidOutput) {
+	if errors.Is(err, harness.ErrInvalidOutput) {
 		terminalErr := wrapped(nativeEvent("session.execution.succeeded", map[string]any{"sessionID": native}, map[string]any{"provider": "gimbal", "sessionID": native, "turnID": turnID}))
 		err = errors.Join(err, terminalErr)
 		if scope != nil {
@@ -640,7 +641,7 @@ func (s *Session) turn(ctx context.Context, prompt string, schema json.RawMessag
 			if scope != nil {
 				scope.run.event(scope.key, s.id, turnID, TurnEnded{Result: JSONText(result.Output), Error: err.Error(), Usage: report, Duration: time.Since(start)})
 			}
-			return nil, fmt.Errorf("gimbal: %s: the result does not validate: %w: %w", s.id, ErrInvalidOutput, err)
+			return nil, fmt.Errorf("gimbal: %s: the result does not validate: %w: %w", s.id, harness.ErrInvalidOutput, err)
 		}
 	}
 	if scope != nil {
@@ -683,7 +684,7 @@ func stepUsage(event AgentEvent) (Usage, bool) {
 // after every harness turn report.
 func (s *Session) recordUsage(add Usage, native, turnID string, emit func(AgentEvent) error) error {
 	s.mu.Lock()
-	s.usage.add(add)
+	addUsage(&s.usage, add)
 	total := s.usage
 	s.mu.Unlock()
 	return emit(nativeEvent("session.usage.updated",

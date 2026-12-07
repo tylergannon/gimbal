@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/tylergannon/gimbal"
+	harness "github.com/tylergannon/agent-harness"
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/effects"
 )
@@ -19,7 +19,7 @@ func (d *Daemon) result(v backend.Target) backend.Result {
 		task.mu.Lock()
 		var uncertain *backend.DeliveryUncertain
 		result.Unresolved = errors.As(task.err, &uncertain)
-		result.InvalidOutput = errors.Is(task.err, gimbal.ErrInvalidOutput)
+		result.InvalidOutput = errors.Is(task.err, harness.ErrInvalidOutput)
 		result.Interrupted = errors.Is(task.err, context.Canceled)
 		task.mu.Unlock()
 	}

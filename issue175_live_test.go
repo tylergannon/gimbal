@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tylergannon/agent-harness/codex"
 	"github.com/tylergannon/gimbal"
-	"github.com/tylergannon/gimbal/codex"
 	"github.com/tylergannon/gimbal/internal/runlog"
 	"github.com/tylergannon/gimbal/web"
 )
@@ -50,7 +50,7 @@ func TestLiveKillTurnByID(t *testing.T) {
 	var first, second error
 	dir := filepath.Join(logs, ".gimbal", "runs")
 	start := time.Now()
-	err = runtime.Run(ctx, "cancel-by-id", map[gimbal.WorkflowRole]gimbal.ModelBinding{"worker": {Adapter: codex.New(), Model: "gpt-5.6-luna"}}, func(ctx context.Context) error {
+	err = runtime.Run(ctx, "cancel-by-id", map[gimbal.WorkflowRole]gimbal.ModelBinding{"worker": {Adapter: codex.New(codex.FullAccess), Model: "gpt-5.6-luna"}}, func(ctx context.Context) error {
 		return gimbal.Scope(ctx, "lap", func(ctx context.Context) error {
 			session := gimbal.NewSession(ctx, "worker", workspace)
 			killWG.Go(func() {

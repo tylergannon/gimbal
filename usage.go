@@ -3,40 +3,16 @@ package gimbal
 import (
 	"maps"
 	"slices"
+
+	harness "github.com/tylergannon/agent-harness"
 )
 
-// Tokens is what one model read and wrote, in the five fields every adapter
-// reports. A field the provider does not report is zero: zero is a number,
-// and no field is ever omitted.
-type Tokens struct {
-	// Input is the uncached prompt: the provider's input tokens less the
-	// cache read (and less the cache write where the provider folds it in).
-	Input float64 `json:"input"`
-	// Output is the visible output: the provider's output tokens less the
-	// reasoning tokens.
-	Output float64 `json:"output"`
-	// Reasoning is the reasoning or thinking tokens.
-	Reasoning float64 `json:"reasoning"`
-	// Cache is the prompt tokens the cache served and the prompt tokens
-	// written into it.
-	Cache struct {
-		// Read is the prompt tokens served from cache.
-		Read float64 `json:"read"`
-		// Write is the prompt tokens written to cache.
-		Write float64 `json:"write"`
-	} `json:"cache"`
-}
-
-// Usage is what one model spent: its tokens and the cost in US dollars the
-// harness stated, which is zero when the harness stated none.
-type Usage struct {
-	Cost   float64 `json:"cost"`
-	Tokens Tokens  `json:"tokens"`
-}
+type Tokens = harness.Tokens
+type Usage = harness.Usage
 
 // add sums one usage into another, field by field, as OpenCode's
 // SessionUsage.add does.
-func (u *Usage) add(other Usage) {
+func addUsage(u *Usage, other Usage) {
 	u.Cost += other.Cost
 	u.Tokens.Input += other.Tokens.Input
 	u.Tokens.Output += other.Tokens.Output

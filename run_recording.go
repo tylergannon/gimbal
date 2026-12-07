@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 
+	harness "github.com/tylergannon/agent-harness"
+
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/effects"
 
@@ -144,7 +146,7 @@ func (r *run) finishAction(scope, session, node runstore.NodeID, result any, nat
 	if nativeErr != nil {
 		category = "error"
 	}
-	if errors.Is(nativeErr, ErrInvalidOutput) {
+	if errors.Is(nativeErr, harness.ErrInvalidOutput) {
 		category = "invalid-output"
 	}
 	if errors.Is(nativeErr, context.DeadlineExceeded) {

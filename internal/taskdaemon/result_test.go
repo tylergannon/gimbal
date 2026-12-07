@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	harness "github.com/tylergannon/agent-harness"
+
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/effects"
@@ -21,7 +23,7 @@ func TestInvalidOutputClassificationPreservesRawResult(t *testing.T) {
 	close(done)
 	output := []byte(" \n {\"n\":\"wrong\"} \t")
 	raw, _ := json.Marshal(backend.TurnResult{Output: output, Usage: json.RawMessage(`{"m":{"Cost":0.25}}`)})
-	d.tasks[key("r", "t")] = &task{done: done, result: raw, err: fmt.Errorf("%w: expected integer", gimbal.ErrInvalidOutput)}
+	d.tasks[key("r", "t")] = &task{done: done, result: raw, err: fmt.Errorf("%w: expected integer", harness.ErrInvalidOutput)}
 	server := httptest.NewServer(d.Handler())
 	defer server.Close()
 	received, err := effects.Wait(context.Background(), server.URL, effects.Target{ExecutionIdentity: backend.NewExecutionIdentity("close"), Run: "r", ID: "t"}, nil)
@@ -54,7 +56,7 @@ func (h *invalidNativeHarness) RunTurn(_ context.Context, _, _ string, schema js
 		raw = json.RawMessage(`{"n":"wrong"}`)
 	}
 	result := gimbal.TurnResult{Output: raw}
-	return result, gimbal.ValidateTurnResult(schema, result)
+	return result, harness.ValidateTurnResult(schema, result)
 }
 func TestRemoteHarnessReturnsInvalidClassificationAndExactNativeOutput(t *testing.T) {
 	d := New(t.TempDir())
@@ -72,7 +74,7 @@ func TestRemoteHarnessReturnsInvalidClassificationAndExactNativeOutput(t *testin
 	for i := 1; i <= 3; i++ {
 		turn := effects.WithOwner(ctx, effects.Owner{Run: "r", Task: fmt.Sprintf("t%d", i)})
 		result, err := h.RunTurn(effects.WithExecutionIdentity(turn, backend.NewExecutionIdentity("turn")), id, "answer", schema, nil)
-		if i < 3 && (!errors.Is(err, gimbal.ErrInvalidOutput) || string(result.Output) != `{"n":"wrong"}`) {
+		if i < 3 && (!errors.Is(err, harness.ErrInvalidOutput) || string(result.Output) != `{"n":"wrong"}`) {
 			t.Fatalf("invalid result %s: %v", result.Output, err)
 		}
 		if i == 3 && (err != nil || string(result.Output) != " \n {\"n\":2} \t") {
@@ -100,7 +102,7 @@ func TestRemoteGenerateBoundsInvalidOutputReasks(t *testing.T) {
 		_, err := gimbal.NewSession(ctx, "coder", t.TempDir()).Generate[remoteAnswer](ctx, "answer")
 		return err
 	})
-	if !errors.Is(err, gimbal.ErrInvalidOutput) || native.calls != 3 {
+	if !errors.Is(err, harness.ErrInvalidOutput) || native.calls != 3 {
 		t.Fatalf("native calls=%d error=%v", native.calls, err)
 	}
 }

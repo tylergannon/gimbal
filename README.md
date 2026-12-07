@@ -12,7 +12,7 @@ Codex, Claude Code, Antigravity, Pi, or your own harness.
 - **[Primitives for agent work](https://gimbal-view.fly.dev/docs/primitives/)** — scoped context delivery, promise loops, supervision, and a graph read from your source.
 - **[Curated roles, bound to models](https://gimbal-view.fly.dev/docs/roles/)** — workflows name kinds of cognitive work; a run binds each to a harness, model, and effort.
 - **[Built-in workflows](https://gimbal-view.fly.dev/docs/built-in/)** — `implement`, `review`, `research-document`, and `pyramid-summary` from the command line.
-- **[Any harness](https://gimbal-view.fly.dev/docs/harnesses/)** — Codex, Claude Code, Antigravity, and Pi adapters ship in the box; five methods add another.
+- **[Any harness](https://gimbal-view.fly.dev/docs/harnesses/)** — Gimbal runs Codex, Claude Code, Antigravity, and Pi through [agent-harness](https://github.com/tylergannon/agent-harness). Its five-method adapter interface also supports custom harnesses.
 
 Start with the [quickstart](https://gimbal-view.fly.dev/docs/quickstart/).
 The public programming contract is the root package's Godoc and compiling

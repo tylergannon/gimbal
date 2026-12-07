@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/tylergannon/gimbal"
+	harness "github.com/tylergannon/agent-harness"
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/commandexecutor"
 	"github.com/tylergannon/gimbal/internal/effects"
@@ -141,7 +141,7 @@ func (d *Daemon) restore() error {
 			t.err = errors.New(saved.Error)
 		}
 		if saved.Invalid {
-			t.err = fmt.Errorf("%w: %v", gimbal.ErrInvalidOutput, t.err)
+			t.err = fmt.Errorf("%w: %v", harness.ErrInvalidOutput, t.err)
 		}
 		if saved.Interrupted {
 			t.err = context.Canceled
@@ -210,7 +210,7 @@ func (d *Daemon) saveTaskLocked(t *task) error {
 	saved := savedTask{Input: t.input, Released: t.released, Owner: t.owner, Turn: t.turn, Command: t.command, Process: t.process, EnvPath: t.envPath, Service: t.service, Events: t.events, Result: t.result, Captures: t.captures, Completed: t.completed}
 	if t.err != nil {
 		saved.Error = t.err.Error()
-		saved.Invalid = errors.Is(t.err, gimbal.ErrInvalidOutput)
+		saved.Invalid = errors.Is(t.err, harness.ErrInvalidOutput)
 		saved.Interrupted = errors.Is(t.err, context.Canceled)
 		var uncertain *backend.DeliveryUncertain
 		saved.Unresolved = errors.As(t.err, &uncertain)

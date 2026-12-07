@@ -2,8 +2,8 @@
 
 Gimbal promises to stay current with the latest models. `just models` (needs
 `DIFFUSION_API_KEY`) downloads the models.dev catalog and the Diffusion Router's
-`/v1/models`, then regenerates `internal/observation/model_prices_gen.go`,
-`internal/modelalias/aliases_gen.go`, and `pi/diffusion_models_gen.go`. The
+`/v1/models`, then regenerates `internal/observation/model_prices_gen.go` and
+`internal/modelalias/aliases_gen.go`. The
 tracked alias families (haiku, sonnet, opus, fable, luna, terra, sol, astra,
 gpt, deepseek-flash, glm, glm-flash, glm-vision) are listed in
 `internal/modelcatalog/main.go`; each unversioned alias resolves to the newest

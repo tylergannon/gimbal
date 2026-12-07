@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	harness "github.com/tylergannon/agent-harness"
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/effects"
@@ -74,7 +75,7 @@ func TestTerminalPublicationDrainsEventsAndPreservesInvalidAnswer(t *testing.T) 
 		}
 		return nil
 	})
-	if !errors.Is(err, gimbal.ErrInvalidOutput) || string(out.Output) != "{" || count != 1 {
+	if !errors.Is(err, harness.ErrInvalidOutput) || string(out.Output) != "{" || count != 1 {
 		t.Fatalf("%q %v count %d", out.Output, err, count)
 	}
 }

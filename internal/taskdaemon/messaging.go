@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
-	"github.com/tylergannon/gimbal"
+	harness "github.com/tylergannon/agent-harness"
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/executor"
 )
@@ -89,7 +89,7 @@ func (d *Daemon) Messages(bus backend.Messaging) backend.MessageHandler {
 				result.Interrupted = r.Kind == "identified-turn" && errors.Is(err, context.Canceled)
 				var uncertain *backend.DeliveryUncertain
 				result.Unresolved = errors.As(err, &uncertain) || r.Kind == "cleanup" || r.Kind == "interrupt" || r.Kind == "identified-close" || r.Kind == "steer"
-				result.InvalidOutput = errors.Is(err, gimbal.ErrInvalidOutput)
+				result.InvalidOutput = errors.Is(err, harness.ErrInvalidOutput)
 			}
 			d.messageMu.Lock()
 			completed := *saved

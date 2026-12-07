@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tylergannon/agent-harness/codex"
 	"github.com/tylergannon/gimbal"
-	"github.com/tylergannon/gimbal/codex"
 	"github.com/tylergannon/gimbal/internal/runlog"
 
 	"github.com/tylergannon/gimbal/runstore"
@@ -26,7 +26,7 @@ func TestLivePromiseLoopSupervisor(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	ctx = gimbal.Project(ctx, project)
-	adapter := codex.New()
+	adapter := codex.New(codex.FullAccess)
 	var selected string
 	err := gimbal.Run(ctx, string(runstore.NewRunID()), "planner-supervision", map[gimbal.WorkflowRole]gimbal.ModelBinding{
 		"planner": {Adapter: adapter, Model: "gpt-5.6-luna"},

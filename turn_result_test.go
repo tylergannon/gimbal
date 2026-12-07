@@ -7,6 +7,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	harness "github.com/tylergannon/agent-harness"
 )
 
 func TestValidateTurnResult(t *testing.T) {
@@ -30,11 +32,11 @@ func TestValidateTurnResult(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			result := TurnResult{Output: json.RawMessage(tc.raw)}
 			before := bytes.Clone(result.Output)
-			err := ValidateTurnResult(tc.schema, result)
+			err := harness.ValidateTurnResult(tc.schema, result)
 			if tc.valid && err != nil {
 				t.Fatal(err)
 			}
-			if !tc.valid && !errors.Is(err, ErrInvalidOutput) {
+			if !tc.valid && !errors.Is(err, harness.ErrInvalidOutput) {
 				t.Fatalf("error = %v", err)
 			}
 			if !bytes.Equal(before, result.Output) {
@@ -111,7 +113,7 @@ func TestGenerateBoundsTypedDecodeReasks(t *testing.T) {
 		_, err := NewSession(ctx, "coder", "/w").Generate[rejectingAnswer](ctx, "answer")
 		return err
 	})
-	if !errors.Is(err, ErrInvalidOutput) || calls != generateAttempts {
+	if !errors.Is(err, harness.ErrInvalidOutput) || calls != generateAttempts {
 		t.Fatalf("calls=%d error=%v", calls, err)
 	}
 }

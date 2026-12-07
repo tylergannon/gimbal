@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/tylergannon/gimbal/runstore/directory"
 	"path/filepath"
 	"testing"
+
+	harness "github.com/tylergannon/agent-harness"
+	"github.com/tylergannon/gimbal/runstore/directory"
 
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/effects"
@@ -106,7 +108,7 @@ func TestGenerateInvocationGroupsCorrectionTurns(t *testing.T) {
 	a := &fake{answer: func(context.Context, string, string, json.RawMessage, func(AgentEvent) error) (string, error) {
 		calls++
 		if calls == 1 {
-			return "", ErrInvalidOutput
+			return "", harness.ErrInvalidOutput
 		}
 		return "ok", nil
 	}}

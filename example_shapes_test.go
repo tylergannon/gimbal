@@ -2,8 +2,7 @@ package gimbal_test
 
 // The workflow shapes, one compiling Example each, named in
 // .agents/skills/gimbal-workflows/SKILL.md. Each runs on a scripted fake
-// harness so its output is fixed; a real workflow passes codex.New(),
-// claude.New(), or agy.New() where these pass a *script, and its prompts
+// harness so its output is fixed; a real workflow passes a native adapter configured with its execution permissions where these pass a *script, and its prompts
 // name absolute paths in the repository it works on. Example (one turn),
 // ExampleGroup, and ExampleLoop are in example_test.go.
 

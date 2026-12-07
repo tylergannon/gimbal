@@ -15,6 +15,8 @@ import (
 	"testing"
 	"time"
 
+	harness "github.com/tylergannon/agent-harness"
+
 	"github.com/tylergannon/gimbal/internal/observation"
 	"github.com/tylergannon/gimbal/internal/runlog"
 	"github.com/tylergannon/polytype"
@@ -76,7 +78,7 @@ func (f *fake) RunTurn(ctx context.Context, session, prompt string, schema json.
 		result.Output, err = json.Marshal(out)
 	}
 	if err == nil {
-		err = ValidateTurnResult(schema, result)
+		err = harness.ValidateTurnResult(schema, result)
 	}
 	return result, err
 }

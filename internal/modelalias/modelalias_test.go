@@ -3,23 +3,11 @@ package modelalias
 import (
 	"strings"
 	"testing"
+
+	"github.com/tylergannon/agent-harness/modelcatalog"
 )
 
-// Tests using these fixtures run serially because the resolver uses a package catalog.
-func useTestModelFamilies(t *testing.T, entries ...familyVersion) {
-	t.Helper()
-	originalGenerated, originalFamilies, originalAliases := generatedFamilies, families, aliases
-	t.Cleanup(func() { generatedFamilies, families, aliases = originalGenerated, originalFamilies, originalAliases })
-	generatedFamilies = entries
-	families, aliases = deriveAliases()
-}
-
 func TestResolve(t *testing.T) {
-	useTestModelFamilies(t,
-		familyVersion{family: "gpt", provider: "openai", version: "1", native: "gpt-fixture"},
-		familyVersion{family: "fable", provider: "anthropic", version: "1", native: "claude-fixture-fable"},
-		familyVersion{family: "deepseek-flash", provider: "diffusion", version: "1", native: "diffusion/fixture-deepseek"},
-	)
 	t.Setenv("HOME", t.TempDir())
 	tests := []struct {
 		selection Selection
@@ -76,24 +64,17 @@ func TestResolveRejectsInvalidSelections(t *testing.T) {
 	}
 }
 
-func TestFamilyAliasIsNewestGeneratedVersion(t *testing.T) {
-	useTestModelFamilies(t,
-		familyVersion{family: "sol", provider: "openai", version: "1.2", native: "gpt-fixture-older"},
-		familyVersion{family: "sol", provider: "openai", version: "1.10", native: "gpt-fixture-newer"},
-	)
+func TestFamilyAliasMatchesHarnessCatalog(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	latest, err := Resolve(Selection{Name: "sol"})
-	if err != nil || latest.Version != "1.10" || latest.Model != "gpt-fixture-newer" {
-		t.Fatalf("Resolve(sol) = %+v, %v", latest, err)
+	latest, ok := modelcatalog.Family("sol", "")
+	got, err := Resolve(Selection{Name: "sol"})
+	if !ok || err != nil || got.Version != latest.Version || got.Model != latest.ID {
+		t.Fatalf("Resolve(sol) = %+v, %v; Harness = %+v", got, err, latest)
 	}
-	pinned, err := Resolve(Selection{Name: "sol", Version: "1.2", VersionPresent: true})
-	if err != nil || pinned.Version != "1.2" || pinned.Model != "gpt-fixture-older" {
-		t.Fatalf("Resolve(sol, version 1.2) = %+v, %v", pinned, err)
-	}
-}
-
-func TestNewerVersionComparesNumerically(t *testing.T) {
-	if !newerVersion("5.10", "5.9") || !newerVersion("5.5", "5") || newerVersion("5", "5.5") || newerVersion("6", "6") {
-		t.Fatal("versions do not compare as dotted numbers")
+	for _, member := range modelcatalog.Members("sol") {
+		pinned, err := Resolve(Selection{Name: "sol", Version: member.Version, VersionPresent: true})
+		if err != nil || pinned.Version != member.Version || pinned.Model != member.ID {
+			t.Fatalf("Resolve(sol, version %s) = %+v, %v; Harness = %+v", member.Version, pinned, err, member)
+		}
 	}
 }

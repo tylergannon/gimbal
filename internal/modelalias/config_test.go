@@ -9,7 +9,6 @@ import (
 )
 
 func TestConfiguredAliasesReloadAndPreserveExplicitSelections(t *testing.T) {
-	useTestModelFamilies(t, familyVersion{family: "astra", provider: "openai", version: "1", native: "gpt-fixture-astra"})
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
@@ -52,7 +51,6 @@ func TestConfiguredAliasesReloadAndPreserveExplicitSelections(t *testing.T) {
 }
 
 func TestInvalidConfiguredAliasesReportConfigPath(t *testing.T) {
-	useTestModelFamilies(t, familyVersion{family: "astra", provider: "openai", version: "1", native: "gpt-fixture-astra"})
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)

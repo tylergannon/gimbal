@@ -93,6 +93,6 @@ fmt:
 fmt-check:
     cd web && vp fmt --check
 
-# Refresh generated prices, aliases and Diffusion limits; needs DIFFUSION_API_KEY.
+# Refresh generated model prices.
 models:
     go run ./internal/modelcatalog

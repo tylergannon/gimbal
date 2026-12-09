@@ -1,6 +1,6 @@
 package gimbal
 
-import harness "github.com/tylergannon/agent-harness"
+import harness "github.com/tylergannon/agent-harness-go"
 
 // HarnessAdapter is the native session contract used by a workflow model binding.
 type HarnessAdapter = harness.Adapter

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 	"github.com/tylergannon/gimbal/backend"
 	"github.com/tylergannon/gimbal/internal/commandexecutor"
 	"github.com/tylergannon/gimbal/internal/effects"

@@ -14,16 +14,16 @@ import (
 	"sync"
 	"time"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 	claudeagent "github.com/tylergannon/claude-agent-sdk-go"
 
-	"github.com/tylergannon/agent-harness/agy"
-	"github.com/tylergannon/agent-harness/claude"
-	"github.com/tylergannon/agent-harness/codex"
+	"github.com/tylergannon/agent-harness-go/agy"
+	"github.com/tylergannon/agent-harness-go/claude"
+	"github.com/tylergannon/agent-harness-go/codex"
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/backend"
 
-	"github.com/tylergannon/agent-harness/pi"
+	"github.com/tylergannon/agent-harness-go/pi"
 	"github.com/tylergannon/gimbal/internal/effects"
 	"github.com/tylergannon/gimbal/internal/executor"
 )

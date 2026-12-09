@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/backend"

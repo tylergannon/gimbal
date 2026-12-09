@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tylergannon/agent-harness/modelcatalog"
+	"github.com/tylergannon/agent-harness-go/modelcatalog"
 )
 
 func TestResolve(t *testing.T) {

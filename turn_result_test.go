@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 )
 
 func TestValidateTurnResult(t *testing.T) {

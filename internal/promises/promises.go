@@ -16,7 +16,7 @@ import (
 
 	claudeagent "github.com/tylergannon/claude-agent-sdk-go"
 
-	"github.com/tylergannon/agent-harness/claude"
+	"github.com/tylergannon/agent-harness-go/claude"
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/internal/modelalias"
 	"github.com/tylergannon/gimbal/internal/transcript"

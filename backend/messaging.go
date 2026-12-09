@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 )
 
 // MessageRequest identifies one admission, independently of the conversation.

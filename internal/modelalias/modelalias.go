@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/tylergannon/agent-harness/modelcatalog"
+	"github.com/tylergannon/agent-harness-go/modelcatalog"
 )
 
 type Selection struct {

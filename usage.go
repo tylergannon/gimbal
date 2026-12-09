@@ -4,7 +4,7 @@ import (
 	"maps"
 	"slices"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 )
 
 type Tokens = harness.Tokens

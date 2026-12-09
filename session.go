@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/tylergannon/agent-harness"
+	"github.com/tylergannon/agent-harness-go"
 	"strconv"
 	"strings"
 	"sync"

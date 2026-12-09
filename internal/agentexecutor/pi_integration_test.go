@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/tylergannon/agent-harness/pi"
+	"github.com/tylergannon/agent-harness-go/pi"
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/runstore"
 	"net/http"

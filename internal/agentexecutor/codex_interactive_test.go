@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/tylergannon/agent-harness/codex"
+	"github.com/tylergannon/agent-harness-go/codex"
 
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/internal/live"

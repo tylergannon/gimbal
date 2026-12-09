@@ -3,7 +3,7 @@ package modelalias
 import (
 	"slices"
 
-	"github.com/tylergannon/agent-harness/modelcatalog"
+	"github.com/tylergannon/agent-harness-go/modelcatalog"
 )
 
 // Efforts offers supported explicit choices for catalogued native models.

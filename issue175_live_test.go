@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tylergannon/agent-harness/codex"
+	"github.com/tylergannon/agent-harness-go/codex"
 	"github.com/tylergannon/gimbal"
 	"github.com/tylergannon/gimbal/internal/runlog"
 	"github.com/tylergannon/gimbal/web"

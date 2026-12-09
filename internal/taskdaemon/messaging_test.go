@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 	"github.com/tylergannon/gimbal/internal/observation"
 
 	"github.com/tylergannon/gimbal"

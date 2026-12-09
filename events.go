@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 
 	"github.com/tylergannon/polytype"
 )

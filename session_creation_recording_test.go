@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	harness "github.com/tylergannon/agent-harness"
+	harness "github.com/tylergannon/agent-harness-go"
 	"github.com/tylergannon/gimbal/runstore/directory"
 
 	"github.com/tylergannon/gimbal/backend"

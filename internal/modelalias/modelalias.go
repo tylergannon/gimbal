@@ -5,8 +5,9 @@ package modelalias
 import (
 	"fmt"
 	"slices"
-	"strconv"
 	"strings"
+
+	"github.com/tylergannon/agent-harness/modelcatalog"
 )
 
 type Selection struct {
@@ -30,81 +31,39 @@ type model struct {
 	alias, provider, native, version, effort string
 }
 
-// familyVersion is one generated model of an alias family. The generator
-// lists them; this package decides which is the unversioned alias.
-type familyVersion struct {
-	family, provider, version, native string
-}
+var families, aliases = sharedAliases()
 
-// Gemini families encode effort in their native model IDs. Keep their version
-// pointers here; roles and examples use only the family names.
-var flashFamily = map[string]model{
-	"3.8": {alias: "flash", provider: "gemini", native: "gemini-3.8-flash-medium", version: "3.8", effort: "medium"},
-	"3.7": {alias: "flash", provider: "gemini", native: "gemini-3.7-flash-medium", version: "3.7", effort: "medium"},
-	"3.6": {alias: "flash", provider: "gemini", native: "gemini-3.6-flash-medium", version: "3.6", effort: "medium"},
-}
-
-var proFamily = map[string]model{
-	"3.1": {alias: "pro", provider: "gemini", native: "gemini-3.1-pro-high", version: "3.1", effort: "high"},
-}
-
-// families maps an alias family to its versions; aliases maps every name a
-// caller may pass, the family name meaning its newest version and
-// "<family>-<version>" a specific one. Both derive from the generated catalog,
-// so a new model version becomes the default by regenerating.
-var families, aliases = deriveAliases()
-
-func deriveAliases() (map[string]map[string]model, map[string]model) {
-	families := map[string]map[string]model{"flash": flashFamily, "pro": proFamily}
-	for _, generated := range generatedFamilies {
-		effort := "high"
-		if generated.provider == "diffusion" {
-			effort = ""
-		}
-		if families[generated.family] == nil {
-			families[generated.family] = map[string]model{}
-		}
-		families[generated.family][generated.version] = model{
-			alias: generated.family, provider: generated.provider, native: generated.native,
-			version: generated.version, effort: effort,
-		}
-	}
+func sharedAliases() (map[string]map[string]model, map[string]model) {
+	families := map[string]map[string]model{}
 	aliases := map[string]model{}
-	for name, versions := range families {
-		newest := ""
-		for version := range versions {
-			if newest == "" || newerVersion(version, newest) {
-				newest = version
+	for _, name := range modelcatalog.Families() {
+		latest, _ := modelcatalog.Family(name, "")
+		aliases[name] = gimbalModel(latest)
+		members := map[string]model{}
+		for _, member := range modelcatalog.Members(name) {
+			entry := gimbalModel(member)
+			members[member.Version] = entry
+			if member.Provider != "agy" {
+				aliases[name+"-"+member.Version] = entry
 			}
 		}
-		aliases[name] = versions[newest]
-		if versions[newest].provider == "gemini" {
-			continue
-		}
-		for version, entry := range versions {
-			aliases[name+"-"+version] = entry
-		}
+		families[name] = members
 	}
 	return families, aliases
 }
 
-// newerVersion compares dotted numeric versions such as "5.5" and "5".
-func newerVersion(a, b string) bool {
-	left, right := strings.Split(a, "."), strings.Split(b, ".")
-	for i := 0; i < len(left) || i < len(right); i++ {
-		var l, r int
-		if i < len(left) {
-			l, _ = strconv.Atoi(left[i])
-		}
-		if i < len(right) {
-			r, _ = strconv.Atoi(right[i])
-		}
-		if l != r {
-			return l > r
-		}
+func gimbalModel(m modelcatalog.Model) model {
+	effort := "high"
+	switch m.Provider {
+	case "pi":
+		effort = ""
+	case "agy":
+		effort = nativeEffort(m.ID)
 	}
-	return false
+	return model{alias: m.Family, provider: catalogProviders[m.Provider], native: m.ID, version: m.Version, effort: effort}
 }
+
+var catalogProviders = map[string]string{"codex": "openai", "claude": "anthropic", "agy": "gemini", "pi": "diffusion"}
 
 // Newest lists the effective default model of each family, grouped by
 // harness. Families that share a native model list it once.

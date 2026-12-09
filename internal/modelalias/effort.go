@@ -1,6 +1,10 @@
 package modelalias
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/tylergannon/agent-harness/modelcatalog"
+)
 
 // Efforts offers supported explicit choices for catalogued native models.
 // Unknown model capabilities, and Pi variants stay at harness Default.
@@ -34,11 +38,11 @@ func Efforts(harness, native string) []string {
 				if family == "fable" {
 					minimum = "5"
 				}
-				if !slices.Contains([]string{"opus", "sonnet", "haiku", "fable"}, family) || newerVersion(minimum, version) {
+				if !slices.Contains([]string{"opus", "sonnet", "haiku", "fable"}, family) || modelcatalog.NewerVersion(minimum, version) {
 					return nil
 				}
 				levels := []string{"low", "medium", "high"}
-				if (family == "opus" && !newerVersion("4.7", version)) || !newerVersion("5", version) {
+				if (family == "opus" && !modelcatalog.NewerVersion("4.7", version)) || !modelcatalog.NewerVersion("5", version) {
 					levels = append(levels, "xhigh")
 				}
 				return append(levels, "max")

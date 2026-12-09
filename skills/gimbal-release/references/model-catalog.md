@@ -1,33 +1,15 @@
 # Model catalog refresh
 
-Gimbal promises to stay current with the latest models. `just models` (needs
-`DIFFUSION_API_KEY`) downloads the models.dev catalog and the Diffusion Router's
-`/v1/models`, then regenerates `internal/observation/model_prices_gen.go` and
-`internal/modelalias/aliases_gen.go`. The
-tracked alias families (haiku, sonnet, opus, fable, luna, terra, sol, astra,
-gpt, deepseek-flash, glm, glm-flash, glm-vision) are listed in
-`internal/modelcatalog/main.go`; each unversioned alias resolves to the newest
-version found, so a new version of a tracked family needs no hand edit. To track
-a new family, add a line to that list (a new provider also needs its models
-fetched there). The hand-kept exceptions are Gemini `flash` and `pro`, in
-`internal/modelalias/modelalias.go`.
+Gimbal reads model families from the version of Agent Harness pinned in
+`go.mod`. Agent Harness generates the family pointers and Pi fallback limits.
+To pick up new pointers, update the module version and run the model alias
+tests. Gimbal applies its own user overrides, workflow defaults and effort
+rules. Role defaults and examples use family names such as `sol:high` and
+`luna`. Check the rendered `gimbal run` role flags after changing a default.
 
-The scheduled `Refresh model catalog` Actions job runs the same command daily
-and can be started manually (`workflow_dispatch`). It reads `DIFFUSION_API_KEY`
-and `GIMBAL_PR_CREATION_TOKEN` from Doppler `gimbal/stg` through the main-only
-preparation environment, then opens a PR for the generated files; it does not
-publish a release. Branch pushes use the checkout's default GitHub token;
-`gh pr create` uses the dedicated `GIMBAL_PR_CREATION_TOKEN`, restricted to this
-repository with Pull requests read/write and mandatory Metadata read-only. PR
-creation with that token allows the PR event to trigger downstream Actions.
-
-Review new and removed model IDs before merging. Role defaults, examples and
-skills use unversioned aliases, with effort when needed (for example `sol:high`,
-`astra:medium`, `flash:medium`, or `luna`). They must not pin provider-native
-versions. A model refresh changes the central alias catalog; it does not require
-editing role defaults or examples. Gemini Flash and Pro version pointers live
-in `internal/modelalias/modelalias.go`. Resolve aliases at provider boundaries.
-Keep explicit model IDs only where behavior truly depends on that exact version,
-such as provider capability tests and historical fixtures. Tests for aliases
-must cover resolution and overrides without fixing a moving shorthand to today's
-version. Check rendered `gimbal run` role flags show aliases.
+Gimbal's `just models` reads the models.dev price catalog and regenerates
+`internal/observation/model_prices_gen.go`. The daily **Refresh model prices**
+workflow runs the same command and can also be dispatched manually. Review
+the price changes in its pull request. The workflow obtains
+`GIMBAL_PR_CREATION_TOKEN` from the main-only preparation environment's
+Doppler `gimbal/stg` configuration so that opening the PR triggers CI.

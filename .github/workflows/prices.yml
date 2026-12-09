@@ -1,4 +1,4 @@
-name: Refresh model catalog
+name: Refresh model prices
 
 on:
   schedule:
@@ -28,7 +28,7 @@ jobs:
         with:
           go-version: stable
       - uses: taiki-e/install-action@just
-      - name: Fetch model catalog credential from Doppler
+      - name: Fetch PR credential from Doppler
         id: doppler
         uses: dopplerhq/secrets-fetch-action@451892f16195f9ac360e1a5bcbf0b5fd0e957534 # v2.0.0
         with:
@@ -38,11 +38,9 @@ jobs:
           PROJECT: ${{ steps.doppler.outputs.DOPPLER_PROJECT }}
           CONFIG: ${{ steps.doppler.outputs.DOPPLER_CONFIG }}
         run: test "$PROJECT" = gimbal && test "$CONFIG" = stg
-      - name: Refresh generated models, aliases, and prices
-        env:
-          DIFFUSION_API_KEY: ${{ steps.doppler.outputs.DIFFUSION_API_KEY }}
+      - name: Refresh generated prices
         run: just models
-      - name: Open catalog refresh for model review
+      - name: Open price refresh for review
         shell: bash
         env:
           GH_TOKEN: ${{ steps.doppler.outputs.GIMBAL_PR_CREATION_TOKEN }}
@@ -62,7 +60,7 @@ jobs:
           fi
           while IFS= read -r file; do
             case "$file" in
-              internal/modelalias/aliases_gen.go|internal/observation/model_prices_gen.go) ;;
+              internal/observation/model_prices_gen.go) ;;
               *)
                 echo "generator changed a file outside its generated targets: $file" >&2
                 exit 1
@@ -74,15 +72,13 @@ jobs:
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- internal/modelalias/aliases_gen.go internal/observation/model_prices_gen.go
-          git commit -m "chore: refresh model catalog"
+          git add -- internal/observation/model_prices_gen.go
+          git commit -m "chore: refresh model prices"
           git push origin "$branch"
 
           cat > /tmp/model-catalog-pr.md <<'EOF'
-          Scheduled refresh from models.dev and the Diffusion Router. The commit regenerates the model-price table and model aliases (haiku, sonnet, opus, fable, luna, terra, sol, astra, gpt, deepseek-flash, glm, glm-flash, glm-vision). Each unversioned alias already points at the newest version in the catalog.
+          Scheduled prices refresh from models.dev. Agent Harness supplies model family pointers through Gimbal's Go module dependency.
 
-          Before merging, inspect added and removed model IDs. Role defaults, examples, help, and skills must use unversioned aliases so a catalog refresh updates them together. Keep provider-native version pointers in the central alias catalog; do not pin roles to model versions. Do not add assertions that pin a moving shorthand to one version.
-
-          Follow `skills/gimbal-release/references/model-catalog.md` for model review, then the normal Automatic release pipeline after merge. Verify the published version and updater feed; do not repeat unchanged builds at commit, merge, or tag milestones.
+          Follow the normal Automatic release pipeline after merge.
           EOF
-          gh pr create --base main --head "$branch" --title "chore: refresh model catalog and review defaults" --body-file /tmp/model-catalog-pr.md
+          gh pr create --base main --head "$branch" --title "chore: refresh model prices" --body-file /tmp/model-catalog-pr.md

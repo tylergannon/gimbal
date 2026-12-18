@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-18
+
+### Changed
+
+- fix: use Agent Harness for Go from the monorepo (#720)
+- refactor: import the renamed agent-harness-go module (#719)
+- refactor: resolve model families from Agent Harness (#718)
+
 ## [0.24.0] - 2026-12-07
 
 ### Changed
@@ -650,7 +658,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `opencode/provider/model` routing, one shared server managed by
   `gimbal opencode start|stop`, and raw event/request captures for diagnostics.
 
-[Unreleased]: https://github.com/tylergannon/gimbal/compare/v0.24.0...main
+[Unreleased]: https://github.com/tylergannon/gimbal/compare/v0.24.1...main
+[0.24.1]: https://github.com/tylergannon/gimbal/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/tylergannon/gimbal/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/tylergannon/gimbal/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/tylergannon/gimbal/compare/v0.21.1...v0.22.0
